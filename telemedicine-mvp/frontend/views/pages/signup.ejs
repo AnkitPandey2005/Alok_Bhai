@@ -1,0 +1,52 @@
+<div class="row full-height justify-content-center align-items-center">
+    <div class="col-md-5 col-lg-4">
+        <div class="glass-panel p-5 animate__animated animate__fadeInUp">
+            <div class="text-center mb-4">
+                <h2 class="fw-bold mb-2">Create Account</h2>
+                <p class="text-secondary">Join MediConnect today</p>
+                <% if (locals.error) { %>
+                    <div class="alert alert-danger py-2">
+                        <%= error %>
+                    </div>
+                    <% } %>
+            </div>
+
+            <form action="/auth/signup" method="POST">
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Full Name</label>
+                    <input type="text" name="name" class="glass-input" required placeholder="John Doe">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Email Address</label>
+                    <input type="email" name="email" class="glass-input" required placeholder="name@example.com">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary small">Password</label>
+                    <input type="password" name="password" class="glass-input" required placeholder="••••••••">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary small">I am a...</label>
+                    <select name="role" class="glass-input">
+                        <option value="patient" style="color: black;">Patient</option>
+                        <option value="doctor" style="color: black;">Doctor</option>
+                    </select>
+                </div>
+
+                <div class="d-grid gap-2 mb-4">
+                    <button type="submit" class="glass-btn">Sign Up</button>
+                    <a href="/auth/google" class="glass-btn btn text-white" style="background: #db4437;">
+                        <i class="fab fa-google me-2"></i> Sign up with Google
+                    </a>
+                </div>
+
+                <div class="text-center">
+                    <p class="text-secondary small">Already have an account? <a href="/login"
+                            class="text-gradient fw-bold">Login</a></p>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

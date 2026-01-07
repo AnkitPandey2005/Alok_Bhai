@@ -1,0 +1,66 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">My <span class="text-gradient">Patients</span></h2>
+        <p class="text-secondary">List of patients you have consulted with.</p>
+    </div>
+</div>
+
+<div class="row">
+    <% if(patients.length===0) { %>
+        <div class="col-12 text-center text-secondary">No patients found.</div>
+        <% } %>
+
+            <% patients.forEach(patient=> { %>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card text-center p-4">
+                        <div class="mb-3 mx-auto rounded-circle bg-gradient p-1" style="width: 80px; height: 80px;">
+                            <img src="<%= patient.image || 'https://ui-avatars.com/api/?name=' + patient.name %>"
+                                class="rounded-circle w-100 h-100 object-fit-cover" alt="Patient">
+                        </div>
+                        <h5 class="fw-bold mb-1">
+                            <%= patient.name %>
+                        </h5>
+                        <p class="text-secondary small mb-3">
+                            <%= patient.email %>
+                        </p>
+
+                        <div class="d-flex justify-content-center gap-2">
+                            <a href="/doctor/messages?chat=<%= patient._id %>" class="glass-btn btn-sm"><i
+                                    class="fas fa-comment me-2"></i> Message</a>
+                            <button class="glass-btn btn-sm bg-white bg-opacity-10" data-bs-toggle="modal"
+                                data-bs-target="#prescribeModal<%= patient._id %>"><i
+                                    class="fas fa-file-prescription"></i> Prescribe</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Prescribe Modal -->
+                <div class="modal fade" id="prescribeModal<%= patient._id %>" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content glass-panel border-0 text-start">
+                            <div class="modal-header border-secondary border-opacity-25">
+                                <h5 class="modal-title">Prescribe for <%= patient.name %>
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="/patient/prescriptions/create" method="POST">
+                                    <input type="hidden" name="patientId" value="<%= patient._id %>">
+                                    <div class="mb-3">
+                                        <label class="small text-secondary">Medicines (JSON)</label>
+                                        <textarea name="medicines" class="glass-input w-100 font-monospace" rows="4"
+                                            required>[{"name":"Medicine","dosage":"500mg"}]</textarea>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="small text-secondary">Notes</label>
+                                        <textarea name="notes" class="glass-input w-100" rows="2"></textarea>
+                                    </div>
+                                    <button type="submit" class="glass-btn w-100">Send</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% }) %>
+</div>

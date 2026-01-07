@@ -1,0 +1,29 @@
+/* Main CSS Tweaks for Chat */
+.cursor-pointer {
+    cursor: pointer;
+}
+
+.hover-glass:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.xsmall {
+    font-size: 0.5rem;
+}
+
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(255, 255, 255, 0.4);
+}

@@ -1,0 +1,28 @@
+const mongoose = require('mongoose');
+
+const doctorProfileSchema = new mongoose.Schema({
+    user: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        required: true,
+        unique: true
+    },
+    specialty: {
+        type: String,
+        required: true
+    },
+    experience: Number, // years
+    hospital: String,
+    bio: String,
+    consultationFee: Number,
+    rating: {
+        type: Number,
+        default: 0
+    },
+    availability: {
+        days: [String], // ["Mon", "Tue"]
+        hours: String // "10:00 AM - 5:00 PM"
+    }
+});
+
+module.exports = mongoose.model('DoctorProfile', doctorProfileSchema);

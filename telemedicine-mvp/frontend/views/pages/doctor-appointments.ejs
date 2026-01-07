@@ -1,0 +1,106 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">My <span class="text-gradient">Appointments</span></h2>
+        <p class="text-secondary">Manage your patient consultations.</p>
+    </div>
+</div>
+
+<div class="glass-card">
+    <div class="table-responsive">
+        <table class="table text-dark align-middle"
+            style="--bs-table-bg: transparent; --bs-table-color: var(--dark-text);">
+            <thead>
+                <tr class="text-secondary border-bottom border-light border-opacity-25">
+                    <th>Patient</th>
+                    <th>Date & Time</th>
+                    <th>Type</th>
+                    <th>Reason</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <% if(appointments.length===0) { %>
+                    <tr>
+                        <td colspan="6" class="text-center py-4">No appointments found.</td>
+                    </tr>
+                    <% } %>
+
+                        <% appointments.forEach(app=> { %>
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center me-2 fw-bold"
+                                            style="width: 30px; height: 30px;">
+                                            <%= app.patient.name.charAt(0) %>
+                                        </div>
+                                        <div>
+                                            <span class="fw-bold d-block">
+                                                <%= app.patient.name %>
+                                            </span>
+                                            <small class="text-white-50">
+                                                <%= app.patient.email %>
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <%= app.date.toLocaleString() %>
+                                </td>
+                                <td><span class="badge bg-dark border border-secondary">
+                                        <%= app.type %>
+                                    </span></td>
+                                <td>
+                                    <%= app.reason %>
+                                </td>
+                                <td>
+                                    <% if(app.status==='pending' ) { %>
+                                        <span class="badge bg-warning text-dark">Pending</span>
+                                        <% } else if (app.status==='verified' ) { %>
+                                            <span class="badge bg-success">Confirmed</span>
+                                            <% } else { %>
+                                                <span class="badge bg-secondary">
+                                                    <%= app.status %>
+                                                </span>
+                                                <% } %>
+                                </td>
+                                <td>
+                                    <% if(app.status==='pending' ) { %>
+                                        <div class="d-flex gap-2">
+                                            <form action="/api/appointments/<%= app._id %>/status" method="POST">
+                                                <input type="hidden" name="status" value="verified">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-success bg-opacity-75 border-0"><i
+                                                        class="fas fa-check"></i></button>
+                                            </form>
+                                            <form action="/api/appointments/<%= app._id %>/status" method="POST">
+                                                <input type="hidden" name="status" value="cancelled">
+                                                <button type="submit"
+                                                    class="btn btn-sm btn-danger bg-opacity-75 border-0"><i
+                                                        class="fas fa-times"></i></button>
+                                            </form>
+                                        </div>
+                                        <% } else if (app.status==='verified' ) { %>
+                                            <div class="d-flex gap-2">
+                                                <a href="/consultation/join/<%= app._id %>"
+                                                    class="btn btn-sm glass-btn">Join Call</a>
+                                                <form action="/api/appointments/<%= app._id %>/status" method="POST">
+                                                    <input type="hidden" name="status" value="completed">
+                                                    <button type="submit"
+                                                        class="btn btn-sm btn-primary bg-opacity-50 border-0"
+                                                        title="Mark Completed"><i
+                                                            class="fas fa-check-double"></i></button>
+                                                </form>
+                                            </div>
+                                            <% } else { %>
+                                                <span class="text-white-50">
+                                                    <%= app.status %>
+                                                </span>
+                                                <% } %>
+                                </td>
+                            </tr>
+                            <% }) %>
+            </tbody>
+        </table>
+    </div>
+</div>

@@ -1,0 +1,123 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Doctor Dashboard <span
+                class="badge bg-white text-primary fs-6 align-middle ms-2">Verified</span></h2>
+        <p class="text-secondary">Overview of your appointments and patient requests.</p>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h6 class="text-secondary mb-2">Today's Appointments</h6>
+            <h4 class="mb-0">
+                <%= stats.appointmentsToday %> Today
+            </h4>
+            <small class="text-warning">
+                <%= stats.pendingRequests %> Pending Actions
+            </small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h6 class="text-secondary mb-2">Total Patients</h6>
+            <h4 class="mb-0">
+                <%= stats.totalPatients %>
+            </h4>
+            <small class="text-success">Lifetime patients</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h6 class="text-secondary mb-2">Pending Reviews</h6>
+            <h4 class="mb-0">0 Reports</h4>
+            <small class="text-secondary">No pending reports</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h6 class="text-secondary mb-2">Earnings</h6>
+            <h4 class="mb-0">$0</h4>
+            <small class="text-secondary">Demo Mode</small>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-12">
+        <div class="glass-card">
+            <h5 class="fw-bold mb-3">Recent Appointments</h5>
+            <div class="table-responsive">
+                <table class="table text-dark align-middle"
+                    style="--bs-table-bg: transparent; --bs-table-color: var(--dark-text);">
+                    <thead>
+                        <tr class="text-secondary border-bottom border-light border-opacity-25">
+                            <th>Patient</th>
+                            <th>Date / Time</th>
+                            <th>Symptoms</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(appointments && appointments.length> 0) { %>
+                            <% appointments.forEach(app=> { %>
+                                <tr>
+                                    <td>
+                                        <%= app.patient ? app.patient.name : 'Unknown' %>
+                                    </td>
+                                    <td>
+                                        <%= new Date(app.date).toLocaleString([], {month:'short', day:'numeric',
+                                            hour:'2-digit', minute:'2-digit'}) %>
+                                    </td>
+                                    <td>
+                                        <%= app.reason %>
+                                    </td>
+                                    <td>
+                                        <% if(app.status==='pending' ) { %>
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                            <% } else if(app.status==='verified' ) { %>
+                                                <span class="badge bg-success">Verified</span>
+                                                <% } else { %>
+                                                    <span class="badge bg-secondary">
+                                                        <%= app.status %>
+                                                    </span>
+                                                    <% } %>
+                                    </td>
+                                    <td>
+                                        <% if(app.status==='pending' ) { %>
+                                            <form action="/api/appointments/<%= app._id %>/status" method="POST"
+                                                class="d-inline">
+                                                <input type="hidden" name="status" value="verified">
+                                                <button class="btn btn-sm btn-success rounded-pill me-1"><i
+                                                        class="fas fa-check"></i> Accept</button>
+                                            </form>
+                                            <form action="/api/appointments/<%= app._id %>/status" method="POST"
+                                                class="d-inline">
+                                                <input type="hidden" name="status" value="cancelled">
+                                                <button class="btn btn-sm btn-danger rounded-pill"><i
+                                                        class="fas fa-times"></i></button>
+                                            </form>
+                                            <% } else if(app.status==='verified' ) { %>
+                                                <a href="/consultation/join/<%= app._id %>"
+                                                    class="btn btn-sm btn-primary rounded-pill">Join</a>
+                                                <% } else { %>
+                                                    <button class="btn btn-sm btn-outline-secondary rounded-pill"
+                                                        disabled>Closed</button>
+                                                    <% } %>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4 text-secondary">No recent
+                                                appointments found.</td>
+                                        </tr>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

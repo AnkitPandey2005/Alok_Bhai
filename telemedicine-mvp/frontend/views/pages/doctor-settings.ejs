@@ -1,0 +1,46 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Account <span class="text-gradient">Settings</span></h2>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="glass-card h-100">
+            <h5 class="fw-bold mb-4">Profile Information</h5>
+            <form>
+                <div class="mb-3">
+                    <label class="small text-secondary">Full Name</label>
+                    <input type="text" class="glass-input" value="<%= user.name %>">
+                </div>
+                <div class="mb-3">
+                    <label class="small text-secondary">Email Address</label>
+                    <input type="email" class="glass-input" value="<%= user.email %>" disabled>
+                </div>
+                <div class="mb-3">
+                    <label class="small text-secondary">Specialty</label>
+                    <!-- In real app, bind this to DB field. Using placeholder for now -->
+                    <input type="text" class="glass-input" placeholder="e.g. Cardiologist">
+                </div>
+                <button type="button" class="glass-btn">Update Profile</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="glass-card h-100">
+            <h5 class="fw-bold mb-4">Availability & Security</h5>
+            <div class="mb-4">
+                <label class="small text-secondary d-block mb-2">Availability Status</label>
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" id="availabilitySwitch" checked>
+                    <label class="form-check-label text-white" for="availabilitySwitch">Available for
+                        Consultations</label>
+                </div>
+            </div>
+            <button class="glass-btn w-100 mb-3 text-start"><i class="fas fa-key me-2"></i> Change Password</button>
+            <a href="/auth/logout" class="btn btn-danger w-100 bg-opacity-25 border-0"><i
+                    class="fas fa-sign-out-alt me-2"></i> Logout</a>
+        </div>
+    </div>
+</div>

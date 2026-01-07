@@ -1,0 +1,85 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Find a <span class="text-gradient">Doctor</span></h2>
+        <p class="text-secondary">Book appointments with top specialists.</p>
+    </div>
+</div>
+
+<div class="row">
+    <% if(doctors.length===0) { %>
+        <div class="col-12 text-center text-secondary py-5">
+            <h4 class="fw-bold">No Doctors Found</h4>
+            <p>Check back later for available specialists.</p>
+        </div>
+        <% } %>
+
+            <% doctors.forEach(doctor=> { %>
+                <div class="col-md-4 mb-4">
+                    <div class="glass-card text-center h-100 hover-lift d-flex flex-column">
+                        <div class="mx-auto mb-3 p-1 rounded-circle bg-gradient" style="width: 100px; height: 100px;">
+                            <img src="<%= doctor.profileImage || 'https://ui-avatars.com/api/?name=' + doctor.name %>"
+                                class="rounded-circle w-100 h-100 object-fit-cover" alt="Doctor">
+                        </div>
+                        <h5 class="fw-bold mb-1">
+                            <%= doctor.name %>
+                        </h5>
+                        <p class="text-info small mb-2">
+                            <%= doctor.specialty || 'General Physician' %>
+                        </p>
+                        <div class="mb-3 text-warning small">
+                            <% for(let i=0; i<Math.floor(doctor.rating || 5); i++) { %>
+                                <i class="fas fa-star"></i>
+                                <% } %>
+                                    <span class="text-white-50 ms-1">(<%= doctor.rating || 5 %>.0)</span>
+                        </div>
+                        <div class="mt-auto">
+                            <button class="glass-btn w-100" data-bs-toggle="modal"
+                                data-bs-target="#bookModal<%= doctor._id %>">
+                                Book Appointment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Booking Modal -->
+                <div class="modal fade" id="bookModal<%= doctor._id %>" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content glass-panel border-0 text-start">
+                            <div class="modal-header border-secondary border-opacity-25">
+                                <h5 class="modal-title">Book with <%= doctor.name %>
+                                </h5>
+                                <button type="button" class="btn-close btn-close-white"
+                                    data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <form action="/api/appointments/book" method="POST">
+                                    <input type="hidden" name="doctorId" value="<%= doctor._id %>">
+
+                                    <div class="mb-3">
+                                        <label class="small text-secondary">Date & Time</label>
+                                        <input type="datetime-local" name="date" class="glass-input w-100" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="small text-secondary">Type</label>
+                                        <select class="glass-input w-100" name="type">
+                                            <option value="video" class="text-dark">Video Consultation</option>
+                                            <option value="audio" class="text-dark">Audio Call</option>
+                                            <option value="chat" class="text-dark">Chat</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="small text-secondary">Reason</label>
+                                        <textarea name="reason" class="glass-input w-100" rows="3"
+                                            placeholder="Describe symptoms..."></textarea>
+                                    </div>
+
+                                    <button type="submit" class="glass-btn w-100">Confirm Booking</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <% }) %>
+</div>

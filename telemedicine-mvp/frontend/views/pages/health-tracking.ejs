@@ -1,0 +1,309 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Health <span class="text-gradient">Progress</span></h2>
+        <p class="text-secondary">Track how your body metrics evolve over time using logs and charts.</p>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <!-- Weight Chart -->
+    <div class="col-lg-4">
+        <div class="glass-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h6 class="fw-bold mb-0">Weight Trend</h6>
+                    <small class="text-secondary">Changes over time</small>
+                </div>
+                <div class="icon-box bg-primary bg-opacity-10 text-primary rounded-circle p-2">
+                    <i class="fas fa-weight"></i>
+                </div>
+            </div>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="weightChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Heart Rate Chart -->
+    <div class="col-lg-4">
+        <div class="glass-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h6 class="fw-bold mb-0">Heart Rate</h6>
+                    <small class="text-secondary">BPM history</small>
+                </div>
+                <div class="icon-box bg-danger bg-opacity-10 text-danger rounded-circle p-2">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+            </div>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="heartRateChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- BP Chart -->
+    <div class="col-lg-4">
+        <div class="glass-card h-100">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+                <div>
+                    <h6 class="fw-bold mb-0">Blood Pressure</h6>
+                    <small class="text-secondary">Systolic & Diastolic</small>
+                </div>
+                <div class="icon-box bg-info bg-opacity-10 text-info rounded-circle p-2">
+                    <i class="fas fa-activity"></i>
+                </div>
+            </div>
+            <div style="position: relative; height: 200px; width: 100%;">
+                <canvas id="bpChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Progress Log (Left) -->
+    <div class="col-lg-8">
+        <div class="glass-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h5 class="fw-bold mb-0">Update History</h5>
+                    <small class="text-secondary">Every time you update your vitals, a log entry is stored</small>
+                </div>
+            </div>
+
+            <!-- Custom Table / Div Structure -->
+            <div class="progress-log-container">
+                <style>
+                    .log-row {
+                        display: grid;
+                        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+                        padding: 1rem;
+                        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                        align-items: center;
+                        transition: background 0.2s;
+                    }
+
+                    .log-row:last-child {
+                        border-bottom: none;
+                    }
+
+                    .log-row:hover:not(.log-header) {
+                        background: rgba(255, 255, 255, 0.05);
+                    }
+
+                    .log-header {
+                        font-weight: 600;
+                        color: #6c757d;
+                        font-size: 0.85rem;
+                        text-transform: uppercase;
+                        letter-spacing: 0.5px;
+                        border-bottom: 2px solid rgba(0, 0, 0, 0.05);
+                    }
+
+                    .log-cell {
+                        overflow: hidden;
+                        text-overflow: ellipsis;
+                        white-space: nowrap;
+                    }
+                </style>
+
+                <div class="log-row log-header">
+                    <div class="log-cell">Date</div>
+                    <div class="log-cell">Heart Rate</div>
+                    <div class="log-cell">BP (Sys/Dia)</div>
+                    <div class="log-cell">Weight</div>
+                </div>
+
+                <% if (recentRecords && recentRecords.length> 0) { %>
+                    <% recentRecords.forEach(function(record) { %>
+                        <div class="log-row text-dark">
+                            <div class="log-cell">
+                                <span class="fw-bold">
+                                    <%= new Date(record.date).toLocaleDateString() %>
+                                </span>
+                                <small class="text-muted ms-1">
+                                    <%= new Date(record.date).toLocaleTimeString([], { hour: '2-digit' ,
+                                        minute: '2-digit' }) %>
+                                </small>
+                            </div>
+                            <div class="log-cell text-danger fw-bold">
+                                <i class="fas fa-heartbeat me-1"></i>
+                                <%= record.heartRate %>
+                            </div>
+                            <div class="log-cell text-primary">
+                                <%= record.bloodPressure.systolic %> / <%= record.bloodPressure.diastolic %>
+                            </div>
+                            <div class="log-cell">
+                                <%= record.weight %> kg
+                            </div>
+                        </div>
+                        <% }) %>
+                            <% } else { %>
+                                <div class="p-4 text-center text-secondary">
+                                    No records found. Start logging your vitals!
+                                </div>
+                                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log Vitals Form (Right) -->
+    <div class="col-lg-4">
+        <div class="glass-card mb-4 position-sticky" style="top: 100px;">
+            <h5 class="fw-bold mb-3">Log New Vitals</h5>
+            <form action="/patient/health/save" method="POST">
+                <div class="mb-3">
+                    <label class="small text-secondary fw-bold">Heart Rate (bpm)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-danger">
+                            <i class="fas fa-heartbeat"></i>
+                        </span>
+                        <input type="number" name="heartRate" class="form-control glass-input border-start-0 ps-0"
+                            placeholder="e.g. 72" required>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="small text-secondary fw-bold">Blood Pressure</label>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <input type="number" name="sysBP" class="form-control glass-input" placeholder="Sys (120)"
+                                required>
+                        </div>
+                        <div class="col-6">
+                            <input type="number" name="diaBP" class="form-control glass-input" placeholder="Dia (80)"
+                                required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="small text-secondary fw-bold">Weight (kg)</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0 text-primary">
+                            <i class="fas fa-weight"></i>
+                        </span>
+                        <input type="number" name="weight" class="form-control glass-input border-start-0 ps-0"
+                            placeholder="e.g. 70">
+                    </div>
+                </div>
+
+                <button type="submit" class="glass-btn w-100 mt-2">Save Record</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/js/chart.js"></script>
+<script>
+    const healthData = <% - JSON.stringify(healthData) %>;
+
+    // Function to get fresh options for each chart
+    function getChartOptions() {
+        return {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                    titleColor: '#212529',
+                    bodyColor: '#6c757d',
+                    borderColor: 'rgba(0,0,0,0.1)',
+                    borderWidth: 1,
+                    padding: 10,
+                    displayColors: false
+                }
+            },
+            scales: {
+                y: {
+                    grid: { color: 'rgba(0,0,0,0.03)', borderDash: [5, 5] },
+                    ticks: { color: '#adb5bd', font: { size: 10 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { display: false }
+                }
+            },
+            elements: {
+                point: { radius: 3, hoverRadius: 5 },
+                line: { tension: 0.4 }
+            }
+        };
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        try {
+            if (!healthData || !healthData.labels || healthData.labels.length === 0) {
+                console.log('No health data available for charts');
+                return;
+            }
+
+            // 1. Weight Chart
+            new Chart(document.getElementById('weightChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: healthData.labels,
+                    datasets: [{
+                        label: 'Weight (kg)',
+                        data: healthData.weight,
+                        borderColor: '#0d6efd',
+                        backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: getChartOptions()
+            });
+
+            // 2. Heart Rate Chart
+            new Chart(document.getElementById('heartRateChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: healthData.labels,
+                    datasets: [{
+                        label: 'Heart Rate (bpm)',
+                        data: healthData.heartRate,
+                        borderColor: '#dc3545',
+                        backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: getChartOptions()
+            });
+
+            // 3. Blood Pressure Chart
+            new Chart(document.getElementById('bpChart').getContext('2d'), {
+                type: 'line',
+                data: {
+                    labels: healthData.labels,
+                    datasets: [
+                        {
+                            label: 'Systolic',
+                            data: healthData.bpSystolic,
+                            borderColor: '#6610f2',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            pointBackgroundColor: '#fff'
+                        },
+                        {
+                            label: 'Diastolic',
+                            data: healthData.bpDiastolic,
+                            borderColor: '#0dcaf0',
+                            borderWidth: 2,
+                            borderDash: [3, 3],
+                            tension: 0.4,
+                            pointBackgroundColor: '#fff'
+                        }
+                    ]
+                },
+                options: getChartOptions()
+            });
+        } catch (error) {
+            console.error("Error initializing charts:", error);
+        }
+    });
+</script>

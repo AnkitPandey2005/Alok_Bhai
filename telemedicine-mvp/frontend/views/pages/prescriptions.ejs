@@ -1,0 +1,66 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">My <span class="text-gradient">Prescriptions</span></h2>
+        <p class="text-secondary">Digital records of your medicines and doctor notes.</p>
+    </div>
+</div>
+
+<div class="row">
+    <% prescriptions.forEach(pres=> { %>
+        <div class="col-md-6 mb-4">
+            <div class="glass-card">
+                <div class="d-flex justify-content-between mb-3 border-bottom border-secondary pb-2">
+                    <div>
+                        <h5 class="fw-bold mb-0">
+                            <%= pres.doctor.name %>
+                        </h5>
+                        <small class="text-info">
+                            <%= pres.doctor.specialty %>
+                        </small>
+                    </div>
+                    <div class="text-end">
+                        <small class="d-block text-secondary">
+                            <%= pres.date.toLocaleDateString() %>
+                        </small>
+                        <span class="badge bg-success">Active</span>
+                    </div>
+                </div>
+
+                <h6 class="text-secondary small text-uppercase fw-bold mb-3">Medicines</h6>
+                <ul class="list-unstyled mb-3">
+                    <% pres.medicines.forEach(med=> { %>
+                        <li
+                            class="mb-2 p-2 rounded bg-white bg-opacity-10 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-bold d-block">
+                                    <%= med.name %>
+                                </span>
+                                <small class="text-white-50">
+                                    <%= med.instructions %>
+                                </small>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-primary">
+                                    <%= med.dosage %>
+                                </span>
+                                <small class="d-block text-white-50 mt-1">
+                                    <%= med.duration %>
+                                </small>
+                            </div>
+                        </li>
+                        <% }) %>
+                </ul>
+
+                <% if(pres.notes) { %>
+                    <div class="alert alert-info bg-opacity-10 border-0 text-white small">
+                        <i class="fas fa-info-circle me-1"></i> <strong>Note:</strong>
+                        <%= pres.notes %>
+                    </div>
+                    <% } %>
+
+                        <button class="glass-btn btn-sm w-100 mt-2"><i class="fas fa-download me-2"></i> Download
+                            PDF</button>
+            </div>
+        </div>
+        <% }) %>
+</div>

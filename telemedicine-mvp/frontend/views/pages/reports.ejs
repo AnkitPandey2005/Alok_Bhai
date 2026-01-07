@@ -1,0 +1,98 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Medical <span class="text-gradient">Reports</span></h2>
+        <p class="text-secondary">Manage and share your medical history securely.</p>
+    </div>
+</div>
+
+<% if (typeof success !=='undefined' && success) { %>
+    <div class="alert alert-success alert-dismissible fade show glass-panel text-white border-0" role="alert">
+        <strong>Success!</strong> Your report has been uploaded.
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button>
+    </div>
+    <% } %>
+
+        <div class="row">
+            <!-- Upload Section -->
+            <div class="col-md-4 mb-4">
+                <div class="glass-card">
+                    <h5 class="fw-bold mb-3"><i class="fas fa-cloud-upload-alt me-2"></i> Upload New</h5>
+                    <form action="/api/reports/upload" method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="small text-secondary">Report Title</label>
+                            <input type="text" name="title" class="glass-input" required placeholder="e.g. Blood Test">
+                        </div>
+                        <div class="mb-3">
+                            <label class="small text-secondary">Type</label>
+                            <select name="type" class="glass-input">
+                                <option value="Lab Report" style="color: black;">Lab Report</option>
+                                <option value="Prescription" style="color: black;">Prescription</option>
+                                <option value="X-Ray/Scan" style="color: black;">X-Ray/Scan</option>
+                                <option value="Other" style="color: black;">Other</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="small text-secondary">File (PDF/Image)</label>
+                            <input type="file" name="reportFile" class="glass-input" required>
+                        </div>
+                        <button type="submit" class="glass-btn w-100">Upload Report</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- List Section -->
+            <div class="col-md-8">
+                <div class="glass-card">
+                    <h5 class="fw-bold mb-3">Your Documents</h5>
+                    <div class="table-responsive">
+                        <table class="table text-white align-middle"
+                            style="--bs-table-bg: transparent; --bs-table-color: white;">
+                            <thead>
+                                <tr class="text-secondary border-bottom border-secondary">
+                                    <th>Date</th>
+                                    <th>Title</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if(reports.length===0) { %>
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4">No reports uploaded yet.</td>
+                                    </tr>
+                                    <% } %>
+
+                                        <% reports.forEach(report=> { %>
+                                            <tr>
+                                                <td>
+                                                    <%= report.createdAt.toLocaleDateString() %>
+                                                </td>
+                                                <td>
+                                                    <%= report.title %>
+                                                </td>
+                                                <td><span class="badge bg-dark border border-secondary">
+                                                        <%= report.type %>
+                                                    </span></td>
+                                                <td>
+                                                    <% if(report.status==='pending' ) { %>
+                                                        <span class="badge bg-warning text-dark">Pending</span>
+                                                        <% } else if (report.status==='verified' ) { %>
+                                                            <span class="badge bg-success">Verified</span>
+                                                            <% } else { %>
+                                                                <span class="badge bg-danger">Rejected</span>
+                                                                <% } %>
+                                                </td>
+                                                <td>
+                                                    <a href="<%= report.fileUrl %>" target="_blank"
+                                                        class="btn btn-sm btn-outline-light rounded-pill"><i
+                                                            class="fas fa-eye"></i> View</a>
+                                                </td>
+                                            </tr>
+                                            <% }) %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>

@@ -1,0 +1,176 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">Welcome back, <span class="text-gradient">
+                <%= user.name %>
+            </span></h2>
+        <p class="text-secondary">Here's your health overview for today.</p>
+    </div>
+</div>
+
+<!-- Stats Row -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h6 class="text-secondary mb-2">Next Appointment</h6>
+            <% if(nextAppointment) { %>
+                <h4 class="mb-0">
+                    <%= new Date(nextAppointment.date).toLocaleTimeString([], {hour: '2-digit' , minute:'2-digit'}) %>
+                </h4>
+                <small class="text-success">Today, with <%= nextAppointment.doctor.name %></small>
+                <% } else { %>
+                    <h4 class="mb-0">No Upcoming</h4>
+                    <small class="text-secondary">Book a consultation</small>
+                    <% } %>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h6 class="text-secondary mb-2">Pending Reports</h6>
+            <h4 class="mb-0">
+                <%= pendingReportsCount %> Reports
+            </h4>
+            <small class="text-warning">Waiting for review</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h6 class="text-secondary mb-2">Vitals (Last Logged)</h6>
+            <h4 class="mb-0">
+                <%= bpAvg %>
+            </h4>
+            <small class="text-info">Blood Pressure</small>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stat-card">
+            <h6 class="text-secondary mb-2">Messages</h6>
+            <h4 class="mb-0">
+                <%= unreadMessagesCount %> New
+            </h4>
+            <small class="text-secondary">Unread messages</small>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Appointments & Activity -->
+<div class="row">
+    <div class="col-lg-8">
+        <div class="glass-card mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Upcoming Appointments</h5>
+                <a href="/patient/appointments" class="btn btn-sm glass-btn py-1 px-3">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table text-dark align-middle"
+                    style="--bs-table-bg: transparent; --bs-table-color: var(--dark-text);">
+                    <thead>
+                        <tr class="text-secondary border-bottom border-light border-opacity-25">
+                            <th>Doctor</th>
+                            <th>Date & Time</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% if(upcomingAppointments && upcomingAppointments.length> 0) { %>
+                            <% upcomingAppointments.forEach(app=> { %>
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <img src="https://ui-avatars.com/api/?name=<%= app.doctor.name %>"
+                                                class="rounded-circle me-2" width="30">
+                                            <span>
+                                                <%= app.doctor.name %>
+                                            </span>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <%= new Date(app.date).toLocaleString([], {month:'short', day:'numeric',
+                                            hour:'2-digit', minute:'2-digit'}) %>
+                                    </td>
+                                    <td>
+                                        <%= app.type %>
+                                    </td>
+                                    <td>
+                                        <% if(app.status==='pending' ) { %>
+                                            <span class="badge bg-warning text-dark">Pending</span>
+                                            <% } else { %>
+                                                <span class="badge bg-success">Confirmed</span>
+                                                <% } %>
+                                    </td>
+                                    <td>
+                                        <% if(app.status==='verified' ) { %>
+                                            <a href="/consultation/join/<%= app._id %>"
+                                                class="btn btn-sm btn-outline-primary rounded-pill"><i
+                                                    class="fas fa-video"></i> Join</a>
+                                            <% } else { %>
+                                                <button class="btn btn-sm btn-outline-secondary rounded-pill"
+                                                    disabled>Wait</button>
+                                                <% } %>
+                                    </td>
+                                </tr>
+                                <% }) %>
+                                    <% } else { %>
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4 text-secondary">No upcoming
+                                                appointments.</td>
+                                        </tr>
+                                        <% } %>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right Column: Quick Actions & Health -->
+    <div class="col-lg-4">
+        <div class="glass-card mb-4">
+            <h5 class="fw-bold mb-3">Quick Actions</h5>
+            <div class="d-grid gap-2">
+                <a href="/patient/doctors" class="glass-btn text-start text-decoration-none"><i
+                        class="fas fa-calendar-plus me-2"></i> Book Appointment</a>
+                <a href="/patient/health" class="glass-btn text-start text-decoration-none"
+                    style="background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); color: var(--dark-text);"><i
+                        class="fas fa-file-upload me-2"></i> Log Health Data</a>
+                <button class="glass-btn text-start"
+                    style="background: rgba(0,0,0,0.05); border: 1px solid rgba(0,0,0,0.1); color: var(--dark-text);"><i
+                        class="fas fa-robot me-2"></i> Ask HealthBot</button>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h5 class="fw-bold mb-3">Health Trends</h5>
+            <canvas id="healthChart" height="200"></canvas>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const ctx = document.getElementById('healthChart').getContext('2d');
+        const labels = <% - JSON.stringify(healthData.labels || []) %>;
+        const data = <% - JSON.stringify(healthData.heartRate || []) %>;
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Heart Rate',
+                    data: data,
+                    borderColor: '#0d6efd',
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    y: { grid: { color: 'rgba(0,0,0,0.1)' }, ticks: { color: 'rgba(0,0,0,0.6)' } },
+                    x: { grid: { display: false }, ticks: { color: 'rgba(0,0,0,0.6)' } }
+                }
+            }
+        });
+    });
+</script>
