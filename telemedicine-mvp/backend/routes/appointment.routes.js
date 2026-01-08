@@ -8,5 +8,6 @@ router.get('/', ensureAuthenticated, appointmentController.getAppointments);
 router.get('/list', ensureAuthenticated, appointmentController.getAppointmentsApi); // New JSON endpoint
 router.post('/book', ensureAuthenticated, appointmentController.bookAppointment);
 router.post('/:id/status', ensureAuthenticated, appointmentController.updateStatus);
+router.post('/cancel/:id', ensureAuthenticated, appointmentController.cancelAppointment);
 
 module.exports = router;

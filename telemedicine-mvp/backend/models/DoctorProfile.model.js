@@ -15,6 +15,21 @@ const doctorProfileSchema = new mongoose.Schema({
     hospital: String,
     bio: String,
     consultationFee: Number,
+    qualification: String,
+    registrationNumber: String,
+    city: String,
+    state: String,
+    consultationType: {
+        type: String,
+        enum: ['Online', 'In-person', 'Both'],
+        default: 'Online'
+    },
+    availabilityStatus: {
+        type: String,
+        enum: ['Available', 'Not Available'],
+        default: 'Available'
+    },
+    availableTimeSlots: [String],
     rating: {
         type: Number,
         default: 0

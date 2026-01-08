@@ -1,0 +1,197 @@
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h2 class="fw-bold">My <span class="text-gradient">Profile</span></h2>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Profile Card -->
+    <div class="col-lg-4 mb-4">
+        <div class="glass-card text-center h-100 p-5 position-relative">
+            <div class="position-relative d-inline-block mb-3">
+                <img src="<%= user.profileImage || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' %>"
+                    class="rounded-circle btn-shadow border border-4 border-white" width="150" height="150"
+                    style="object-fit: cover;" id="profilePreview">
+                <label for="profileImageInput"
+                    class="position-absolute bottom-0 end-0 bg-primary text-white rounded-circle p-2 shadow cursor-pointer hover-lift"
+                    style="width: 40px; height: 40px;">
+                    <i class="fas fa-camera"></i>
+                </label>
+            </div>
+            <h4 class="fw-bold mb-1">
+                <%= user.name %>
+            </h4>
+            <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3 mb-3">
+                <%= user.role.toUpperCase() %>
+            </span>
+            <p class="text-secondary small mb-4">
+                ID: <%= user._id.toString().toUpperCase() %>
+            </p>
+
+            <div class="d-grid gap-2">
+                <button type="button" class="glass-btn btn-sm"
+                    onclick="document.getElementById('profileForm').submit()">
+                    <i class="fas fa-save me-2"></i> Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Details Form -->
+    <div class="col-lg-8">
+        <div class="glass-card h-100 p-4">
+            <h5 class="fw-bold mb-4 pb-2 border-bottom border-light border-opacity-50">Personal Details</h5>
+            <form action="/api/users/profile/update" method="POST" enctype="multipart/form-data" id="profileForm">
+                <input type="file" name="profileImage" id="profileImageInput" class="d-none" accept="image/*"
+                    onchange="previewImage(this)">
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label small text-secondary fw-bold">Full Name</label>
+                        <input type="text" class="glass-input w-100 bg-secondary bg-opacity-10" value="<%= user.name %>"
+                            readonly title="Name cannot be changed directly">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-secondary fw-bold">Email Address</label>
+                        <input type="email" class="glass-input w-100 bg-secondary bg-opacity-10"
+                            value="<%= user.email %>" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-secondary fw-bold">Phone Number</label>
+                        <input type="tel" name="phone" class="glass-input w-100" value="<%= user.phone || '' %>"
+                            placeholder="+1234567890">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-secondary fw-bold">Date of Birth</label>
+                        <input type="date" name="dateOfBirth" class="glass-input w-100"
+                            value="<%= user.dateOfBirth ? new Date(user.dateOfBirth).toISOString().split('T')[0] : '' %>">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-secondary fw-bold">Gender</label>
+                        <select name="gender" class="glass-input w-100 form-select border-0"
+                            style="background-color: rgba(248, 249, 250, 0.8);">
+                            <option value="">Select Gender</option>
+                            <option value="Male" <%=user.gender==='Male' ? 'selected' : '' %>>Male</option>
+                            <option value="Female" <%=user.gender==='Female' ? 'selected' : '' %>>Female</option>
+                            <option value="Other" <%=user.gender==='Other' ? 'selected' : '' %>>Other</option>
+                            <option value="Prefer not to say" <%=user.gender==='Prefer not to say' ? 'selected' : '' %>
+                                >Prefer not to say</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small text-secondary fw-bold">Blood Group</label>
+                        <select name="bloodGroup" class="glass-input w-100 form-select border-0"
+                            style="background-color: rgba(248, 249, 250, 0.8);">
+                            <option value="">Select Blood Group</option>
+                            <option value="A+" <%=user.bloodGroup==='A+' ? 'selected' : '' %>>A+</option>
+                            <option value="A-" <%=user.bloodGroup==='A-' ? 'selected' : '' %>>A-</option>
+                            <option value="B+" <%=user.bloodGroup==='B+' ? 'selected' : '' %>>B+</option>
+                            <option value="B-" <%=user.bloodGroup==='B-' ? 'selected' : '' %>>B-</option>
+                            <option value="AB+" <%=user.bloodGroup==='AB+' ? 'selected' : '' %>>AB+</option>
+                            <option value="AB-" <%=user.bloodGroup==='AB-' ? 'selected' : '' %>>AB-</option>
+                            <option value="O+" <%=user.bloodGroup==='O+' ? 'selected' : '' %>>O+</option>
+                            <option value="O-" <%=user.bloodGroup==='O-' ? 'selected' : '' %>>O-</option>
+                        </select>
+                    </div>
+
+                    <% if (user.role==='doctor' ) { %>
+                        <div class="col-12 mt-4">
+                            <h6 class="fw-bold text-primary border-bottom pb-2">Professional Details</h6>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary fw-bold">Specialization</label>
+                            <input type="text" name="specialty" class="glass-input w-100"
+                                value="<%= (typeof doctorProfile !== 'undefined' && doctorProfile) ? doctorProfile.specialty : '' %>"
+                                placeholder="e.g. Cardiologist">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary fw-bold">Qualification</label>
+                            <input type="text" name="qualification" class="glass-input w-100"
+                                value="<%= (typeof doctorProfile !== 'undefined' && doctorProfile) ? doctorProfile.qualification : '' %>"
+                                placeholder="e.g. MBBS, MD">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary fw-bold">Years of Experience</label>
+                            <input type="number" name="experience" class="glass-input w-100"
+                                value="<%= (typeof doctorProfile !== 'undefined' && doctorProfile) ? doctorProfile.experience : '' %>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary fw-bold">Registration Number
+                                (NMC/State)</label>
+                            <input type="text" name="registrationNumber" class="glass-input w-100"
+                                value="<%= (typeof doctorProfile !== 'undefined' && doctorProfile) ? doctorProfile.registrationNumber : '' %>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary fw-bold">Hospital / Clinic Name</label>
+                            <input type="text" name="hospital" class="glass-input w-100"
+                                value="<%= (typeof doctorProfile !== 'undefined' && doctorProfile) ? doctorProfile.hospital : '' %>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary fw-bold">City</label>
+                            <input type="text" name="city" class="glass-input w-100"
+                                value="<%= (typeof doctorProfile !== 'undefined' && doctorProfile) ? doctorProfile.city : '' %>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary fw-bold">State</label>
+                            <input type="text" name="state" class="glass-input w-100"
+                                value="<%= (typeof doctorProfile !== 'undefined' && doctorProfile) ? doctorProfile.state : '' %>">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small text-secondary fw-bold">Availability Status</label>
+                            <select name="availabilityStatus" class="glass-input w-100 form-select border-0">
+                                <option value="Available" <%=(typeof doctorProfile !=='undefined' && doctorProfile &&
+                                    doctorProfile.availabilityStatus==='Available' ) ? 'selected' : '' %>>Available
+                                </option>
+                                <option value="Not Available" <%=(typeof doctorProfile !=='undefined' && doctorProfile
+                                    && doctorProfile.availabilityStatus==='Not Available' ) ? 'selected' : '' %>>Not
+                                    Available</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small text-secondary fw-bold">Available Time Slots
+                                (comma-separated)</label>
+                            <input type="text" name="availableTimeSlots" class="glass-input w-100"
+                                value="<%= (typeof doctorProfile !== 'undefined' && doctorProfile && doctorProfile.availableTimeSlots) ? doctorProfile.availableTimeSlots.join(', ') : '' %>"
+                                placeholder="e.g. 10:00 AM - 12:00 PM, 04:00 PM - 06:00 PM">
+                        </div>
+                        <% } %>
+                </div>
+
+                <div class="mt-4 pt-3 border-top border-light border-opacity-50">
+                    <h5 class="fw-bold mb-3">Privacy & Settings</h5>
+                    <% if (user.role==='patient' ) { %>
+                        <div
+                            class="d-flex align-items-center justify-content-between p-3 rounded-3 border border-light bg-white bg-opacity-25 mb-3">
+                            <div>
+                                <span class="d-block fw-bold text-dark">Medical Data Consent</span>
+                                <small class="text-secondary">Allow doctors to view your full medical history</small>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="medicalConsent"
+                                    <%=user.medicalConsent ? 'checked' : '' %>>
+                            </div>
+                        </div>
+                        <% } %>
+
+                            <button type="button"
+                                class="btn btn-outline-primary border-0 bg-primary bg-opacity-10 text-primary w-100 text-start p-3 d-flex justify-content-between align-items-center rounded-3">
+                                <span><i class="fas fa-lock me-2"></i> Change Password</span>
+                                <i class="fas fa-chevron-right small"></i>
+                            </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function previewImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                document.getElementById('profilePreview').src = e.target.result;
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>

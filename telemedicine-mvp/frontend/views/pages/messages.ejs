@@ -3,7 +3,7 @@
     <div class="col-md-4 h-100">
         <div class="glass-card h-100 p-0 d-flex flex-column">
             <div class="p-3 border-bottom border-light border-opacity-10">
-                <input type="text" class="glass-input rounded-pill" placeholder="Search contacts...">
+                <input type="text" id="contactSearch" class="glass-input rounded-pill" placeholder="Search contacts...">
             </div>
             <div class="overflow-auto flex-grow-1 p-2">
                 <% if(contacts && contacts.length> 0) { %>
@@ -11,7 +11,7 @@
                         <a href="/<%= user.role === 'doctor' ? 'doctor' : 'patient' %>/messages?chat=<%= contact._id %>"
                             class="text-decoration-none text-white">
                             <div
-                                class="d-flex align-items-center p-3 rounded-3 mb-2 cursor-pointer <%= (activeChat && activeChat._id.toString() === contact._id.toString()) ? 'active-glass' : 'hover-glass' %>">
+                                class="contact-item d-flex align-items-center p-3 rounded-3 mb-2 cursor-pointer <%= (activeChat && activeChat._id.toString() === contact._id.toString()) ? 'active-glass' : 'hover-glass' %>">
                                 <img src="<%= contact.profileImage || 'https://ui-avatars.com/api/?name=' + contact.name %>"
                                     class="rounded-circle me-3" width="45">
                                 <div class="flex-grow-1">
@@ -100,4 +100,23 @@
     // Auto scroll to bottom
     const chatArea = document.getElementById('chatArea');
     if (chatArea) chatArea.scrollTop = chatArea.scrollHeight;
+
+    // Search Functionality
+    const searchInput = document.getElementById('contactSearch');
+    const contactItems = document.querySelectorAll('.contact-item');
+
+    if (searchInput) {
+        searchInput.addEventListener('keyup', function (e) {
+            const searchTerm = e.target.value.toLowerCase();
+
+            contactItems.forEach(item => {
+                const name = item.querySelector('h6').innerText.toLowerCase();
+                if (name.includes(searchTerm)) {
+                    item.parentElement.style.display = 'block';
+                } else {
+                    item.parentElement.style.display = 'none';
+                }
+            });
+        });
+    }
 </script>

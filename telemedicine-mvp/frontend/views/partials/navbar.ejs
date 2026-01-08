@@ -65,13 +65,98 @@
                         });
                 });
             </script>
-            <div class="d-flex align-items-center gap-2">
+            <div class="d-flex align-items-center gap-2 cursor-pointer" data-bs-toggle="modal"
+                data-bs-target="#profileModal">
                 <img src="<%= user.profileImage || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' %>"
-                    class="rounded-circle" width="35" height="35" alt="Profile">
-                <span class="small fw-bold d-none d-md-block">
-                    <%= user.name %>
-                </span>
+                    class="rounded-circle border border-2 border-white shadow-sm" width="40" height="40" alt="Profile">
+                <div class="d-none d-md-block text-start">
+                    <span class="small fw-bold d-block text-dark lh-1">
+                        <%= user.name %>
+                    </span>
+                    <span class="xsmall text-muted" style="font-size: 0.75rem;">
+                        <%= user.role==='doctor' ? 'Doctor' : 'Patient' %>
+                    </span>
+                </div>
             </div>
         </div>
     </div>
 </nav>
+
+<!-- Profile Summary Modal -->
+<div class="modal fade" id="profileModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-panel border-0">
+            <div class="modal-body p-4">
+                <div class="text-center mb-4 position-relative">
+                    <button type="button" class="btn-close position-absolute top-0 end-0" data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+                    <img src="<%= user.profileImage || 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png' %>"
+                        class="rounded-circle shadow mb-3 border border-4 border-white" width="100" height="100">
+                    <h5 class="fw-bold mb-1">
+                        <%= user.name %>
+                    </h5>
+                    <span class="badge bg-primary bg-opacity-10 text-primary rounded-pill px-3">ID: <%=
+                            user._id.toString().substring(0, 8).toUpperCase() %></span>
+                </div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-50 border border-light h-100">
+                            <small class="text-secondary d-block mb-1" style="font-size: 0.7rem;">DATE OF BIRTH /
+                                AGE</small>
+                            <span class="fw-bold small text-dark">
+                                <%= user.dateOfBirth ? new Date(user.dateOfBirth).toLocaleDateString() : 'Not Set' %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-50 border border-light h-100">
+                            <small class="text-secondary d-block mb-1" style="font-size: 0.7rem;">GENDER</small>
+                            <span class="fw-bold small text-dark">
+                                <%= user.gender || 'Not Set' %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-50 border border-light h-100">
+                            <small class="text-secondary d-block mb-1" style="font-size: 0.7rem;">BLOOD GROUP</small>
+                            <span class="fw-bold small text-dark text-danger">
+                                <%= user.bloodGroup || 'Not Set' %>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="p-3 rounded-3 bg-white bg-opacity-50 border border-light h-100">
+                            <small class="text-secondary d-block mb-1" style="font-size: 0.7rem;">EMAIL / PHONE</small>
+                            <span class="fw-bold small text-dark text-truncate d-block" title="<%= user.email %>">
+                                <%= user.email %>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2">
+                    <a href="/api/users/profile" class="btn btn-primary glass-btn btn-sm text-center mb-2">
+                        View Full Profile <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                    <button class="btn btn-light glass-btn border text-secondary btn-sm text-start px-3">
+                        <i class="fas fa-key me-2 text-primary"></i> Change Password
+                    </button>
+                    <div
+                        class="d-flex align-items-center justify-content-between p-2 rounded border border-light bg-white bg-opacity-25">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-share-alt me-2 text-primary"></i>
+                            <span class="small text-secondary">Consent to share medical data</span>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" <%=user.medicalConsent ? 'checked' : '' %>>
+                        </div>
+                    </div>
+                    <a href="/auth/logout" class="btn btn-danger bg-gradient w-100 mt-3 rounded-pill">
+                        Logout <i class="fas fa-sign-out-alt ms-1"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

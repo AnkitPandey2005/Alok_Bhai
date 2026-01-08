@@ -79,5 +79,18 @@ module.exports = {
             console.error(err);
             res.redirect('/doctor/dashboard?error=true');
         }
+    },
+
+
+    // Cancel Appointment (Delete)
+    cancelAppointment: async (req, res) => {
+        try {
+            const { id } = req.params;
+            await Appointment.findByIdAndDelete(id);
+            res.redirect('/patient/appointments');
+        } catch (err) {
+            console.error(err);
+            res.redirect('/patient/appointments?error=true');
+        }
     }
 };
